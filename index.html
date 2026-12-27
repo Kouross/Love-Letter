@@ -10,6 +10,1271 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=La+Belle+Aurore&display=swap">
+  <style>
+/* =========================
+   RÉGLAGES
+   ========================= */
+
+:root {
+  --ink: #39251c;
+  --ink-soft: #5f4330;
+  --gold: #f0d7a5;
+  --red: #bf2936;
+
+  --ease: cubic-bezier(.45, .05, .25, 1);
+  --hand: "La Belle Aurore", "Segoe Script", "Bradley Hand", cursive;
+
+  /* Largeur d'une page : limitée par l'écran, jamais trop petite */
+  --w: clamp(230px, min(43vw, (100svh - 220px) * .75), 440px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  color: var(--ink);
+  background: radial-gradient(
+    ellipse at 48% 35%,
+    #f0dfc8,
+    #c9ad8b 70%,
+    #a88a6c
+  );
+  font-family: Georgia, serif;
+}
+
+button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 3px solid #a72c38;
+  outline-offset: 3px;
+}
+
+button:disabled {
+  opacity: .3;
+  cursor: default;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+
+/* =========================
+   SCÈNE
+   ========================= */
+
+.stage {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 100px 16px 24px;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.scene {
+  perspective: 2000px;
+  animation: arrive 1.2s ease-out both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(.97);
+  }
+}
+
+.book {
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 3 / 4;
+  transform-style: preserve-3d;
+  transition: transform 1s var(--ease);
+}
+
+/* Le livre ouvert se recentre sur sa reliure */
+
+.book.is-open {
+  transform: translateX(50%);
+}
+
+
+/* =========================
+   FEUILLES (couverture et pages)
+   ========================= */
+
+.leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--depth, 1) * .25px)) rotateY(0deg);
+  transition: transform var(--time, 1s) var(--ease);
+}
+
+.leaf.is-turned {
+  transform: translateZ(calc(var(--depth, 1) * .25px)) rotateY(-180deg);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px 12px 12px 4px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.face-back {
+  transform: rotateY(180deg);
+  border-radius: 12px 4px 4px 12px;
+}
+
+
+/* =========================
+   COUVERTURE
+   ========================= */
+
+.back {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px 12px 12px 4px;
+  background: #593624;
+  box-shadow:
+    0 24px 40px #49311d66,
+    3px 4px 0 #4a2b1b;
+}
+
+/* Tranche des pages, visible sous la page de droite */
+
+.block {
+  position: absolute;
+  inset: 7px 9px 7px 0;
+  border-radius: 2px 7px 7px 2px;
+  background: #ecd9b6;
+  box-shadow:
+    1px 1px 0 #c9b28d,
+    2px 2px 0 #f3e4c6,
+    3px 3px 0 #c9b28d,
+    4px 4px 0 #f3e4c6;
+}
+
+.cover-front {
+  display: block;
+  color: var(--gold);
+  text-align: center;
+
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #ffffff06 0px,
+      #00000008 2px,
+      transparent 4px
+    ),
+    linear-gradient(
+      100deg,
+      #4b291a,
+      #78472c 12%,
+      #704027 75%,
+      #55301e
+    );
+
+  box-shadow:
+    inset 7px 0 12px #29150c88,
+    inset -2px 0 4px #d5a77b66;
+}
+
+.cover-front:focus-visible {
+  outline-offset: -10px;
+  outline-color: var(--gold);
+}
+
+.cover-border {
+  position: absolute;
+  inset: 18px 17px 18px 24px;
+  border: 1px solid #d5ac7488;
+  border-radius: 3px 8px 8px 3px;
+}
+
+.monogram,
+.heart,
+.cover-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.monogram {
+  top: 12%;
+  font-size: calc(var(--w) * .06);
+  letter-spacing: .12em;
+}
+
+.heart {
+  top: 50%;
+  margin-top: -.5em;
+  color: var(--red);
+  font-size: calc(var(--w) * .27);
+  line-height: 1;
+  text-shadow: 0 3px 3px #31130e99;
+  animation: beat 2.6s ease-in-out infinite;
+}
+
+@keyframes beat {
+  0%, 30%, 100% {
+    transform: scale(1);
+  }
+
+  10% {
+    transform: scale(1.07);
+  }
+
+  20% {
+    transform: scale(1.02);
+  }
+}
+
+.cover-title {
+  bottom: 11%;
+  padding-left: .25em;
+  letter-spacing: .25em;
+  font-size: max(12px, var(--w) * .036);
+}
+
+/* Intérieur marron, visible à gauche une fois le livre ouvert */
+
+.cover-inside {
+  background: linear-gradient(
+    90deg,
+    #805237,
+    #704329 85%,
+    #4b2b1c
+  );
+  border: 8px solid #68412c;
+  box-shadow:
+    inset 0 0 18px #30190e88,
+    0 24px 40px #49311d66;
+}
+
+/* La couverture se soulève un peu au survol */
+
+@media (hover: hover) {
+  .book:not(.is-open):hover .cover {
+    transform: translateZ(calc(var(--depth) * .25px)) rotateY(-14deg);
+  }
+}
+
+
+/* =========================
+   PAGES
+   ========================= */
+
+.sheet {
+  inset: 7px 9px 7px 0;
+}
+
+.sheet .face {
+  border-radius: 2px 7px 7px 2px;
+  background:
+    linear-gradient(
+      90deg,
+      #cdb68f,
+      #f3e3c6 7%,
+      #fdf2dc 45%,
+      #f6e7cb
+    );
+  box-shadow: inset 0 0 22px #b8946244;
+}
+
+.sheet .face-back {
+  border-radius: 7px 2px 2px 7px;
+  background:
+    linear-gradient(
+      270deg,
+      #cdb68f,
+      #f0dfc0 7%,
+      #faeed6 45%,
+      #f3e3c6
+    );
+}
+
+/* Ombre qui passe sur la feuille pendant qu'elle tourne */
+
+.sheet .face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #3a2110;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sheet.flip-forward .face::after {
+  animation: shade-forward var(--time, 1s) ease-in-out;
+}
+
+.sheet.flip-back .face::after {
+  animation: shade-back var(--time, 1s) ease-in-out;
+}
+
+@keyframes shade-forward {
+  50% {
+    opacity: .22;
+  }
+}
+
+@keyframes shade-back {
+  50% {
+    opacity: .22;
+  }
+}
+
+.sheet-front {
+  display: flex;
+  padding: 11% 10% 11% 13%;
+  overflow-y: auto;
+}
+
+/* margin: auto centre un texte court et laisse défiler un texte long */
+
+.content {
+  margin: auto;
+  max-width: 100%;
+  text-align: center;
+  font-family: var(--hand);
+  overflow-wrap: break-word;
+}
+
+.content h2 {
+  margin: 0 0 .5em;
+  font-size: calc(var(--w) * .15);
+  font-weight: normal;
+  line-height: 1.2;
+}
+
+.content p {
+  margin: 0;
+  font-size: max(20px, var(--w) * .072);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+
+/* =========================
+   LE CRI
+   ========================= */
+
+.shout .sheet-front {
+  padding: 5%;
+}
+
+.shout .content p {
+  color: var(--red);
+  font-family: Georgia, serif;
+  font-weight: bold;
+  font-size: calc(var(--w) * .185);
+  line-height: 1.2;
+  overflow-wrap: normal;
+}
+
+.shout.is-shouting .content {
+  animation: shouting 2.7s ease-in both;
+}
+
+/* La voix monte, puis tremble */
+
+@keyframes shouting {
+  0%, 35% {
+    transform: scale(.85);
+  }
+
+  75% {
+    transform: scale(1.04);
+  }
+
+  80% {
+    transform: scale(1.06) rotate(-1.2deg);
+  }
+
+  85% {
+    transform: scale(1.08) rotate(1.2deg);
+  }
+
+  90% {
+    transform: scale(1.1) rotate(-1.5deg);
+  }
+
+  95% {
+    transform: scale(1.12) rotate(1.5deg);
+  }
+
+  100% {
+    transform: scale(1.14);
+  }
+}
+
+/* Les E débordent un peu de la feuille, qui les coupe au bord */
+
+.sheet-back,
+.shout .sheet-front,
+.scream-sheet .sheet-front {
+  overflow: hidden;
+}
+
+.scream {
+  position: absolute;
+  inset: -6%;
+  display: grid;
+  place-content: center;
+  color: var(--red);
+  font-family: Georgia, serif;
+  font-weight: bold;
+  font-size: calc(var(--w) * var(--size));
+  line-height: .95;
+  text-align: center;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  rotate: var(--tilt);
+}
+
+/* Fin du cri : retour à l'écriture douce */
+
+.scream.is-whisper {
+  font-family: var(--hand);
+  font-weight: normal;
+}
+
+
+/* =========================
+   NAVIGATION SOUS LE LIVRE
+   ========================= */
+
+.below {
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+}
+
+.hint {
+  margin: 0;
+  font-size: 16px;
+  font-style: italic;
+}
+
+.page-nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.page-nav span {
+  min-width: 4em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-nav button,
+.controls button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: background-color .2s;
+}
+
+.page-nav svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) {
+  .page-nav button:not(:disabled):hover,
+  .controls button:hover {
+    background: #5034211f;
+  }
+}
+
+
+/* =========================
+   LECTEUR MUSICAL
+   ========================= */
+
+.player {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 40px);
+  color: #503421;
+}
+
+.track {
+  margin: 0;
+  max-width: 210px;
+  text-align: right;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.controls {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.controls svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+#toggle .icon-pause,
+#toggle.is-playing .icon-play {
+  display: none;
+}
+
+#toggle.is-playing .icon-pause {
+  display: block;
+}
+
+.record {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+
+  /* Le reflet rend la rotation visible */
+  background:
+    conic-gradient(
+      transparent 0 8%,
+      #ffffff2e 14%,
+      transparent 20% 58%,
+      #ffffff2e 64%,
+      transparent 70%
+    ),
+    repeating-radial-gradient(
+      circle,
+      #242323 0px,
+      #242323 2px,
+      #393737 3px,
+      #161616 4px
+    );
+
+  box-shadow: 0 3px 6px #38281966;
+  animation: spin 4s linear infinite;
+  animation-play-state: paused;
+}
+
+.record.is-playing {
+  animation-play-state: running;
+}
+
+.label {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #a43c36;
+  color: #f0c699;
+  font-size: 12px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =========================
+   MOBILE : une seule page à la fois
+   ========================= */
+
+@media (max-width: 700px) {
+  :root {
+    --w: clamp(230px, min(84vw, (100svh - 220px) * .75), 440px);
+  }
+
+  .book.is-open {
+    transform: none;
+  }
+
+  .player {
+    left: 16px;
+    right: 16px;
+    max-width: none;
+  }
+
+  .track {
+    flex: 1;
+    max-width: none;
+    text-align: left;
+  }
+}
+
+
+/* =========================
+   ACCESSIBILITÉ
+   ========================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+  </style>
+</head>
+
+<body>
+  <h1 class="sr-only">Love Letter</h1>
+
+
+  <!-- =====================================================
+       TES TEXTES
+       - Remplace chaque « viens ecrire ici! » par ton texte.
+       - Un retour à la ligne ici = un retour à la ligne dans le livre.
+       - Pour un grand titre, ajoute <h2>Mon titre</h2> avant le <p>.
+       - Pour ajouter une page, copie un bloc <article>...</article>.
+       ===================================================== -->
+
+  <!-- Pages 1 à 5, avant le cri -->
+  <div id="pagesBefore" hidden>
+
+    <!-- Page 1 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+    <!-- Page 2 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+    <!-- Page 3 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+    <!-- Page 4 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+    <!-- Page 5 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+  </div>
+
+  <!-- Page 6/5 : le cri. Les pages de E sont créées par le script -->
+  <div id="pageShout" hidden>
+    <article>
+      <p>JE T'AIME</p>
+    </article>
+  </div>
+
+  <!-- La suite, après le cri -->
+  <div id="pagesAfter" hidden>
+
+    <!-- Suite 1 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+    <!-- Suite 2 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+    <!-- Suite 3 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+  </div>
+
+  <!-- ================== FIN DE TES TEXTES ================== -->
+
+
+  <aside class="player" aria-label="Lecteur musical">
+    <p id="track" class="track" aria-live="polite"></p>
+
+    <div class="controls">
+      <button id="prev" type="button" aria-label="Musique précédente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM19 5v14L9 12z"/></svg>
+      </button>
+      <button id="toggle" type="button" aria-label="Lire la musique">
+        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+      </button>
+      <button id="next" type="button" aria-label="Musique suivante">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg>
+      </button>
+    </div>
+
+    <div class="record" id="record" aria-hidden="true">
+      <div class="label">♥</div>
+    </div>
+
+    <audio id="audio" preload="metadata"></audio>
+  </aside>
+
+  <main class="stage" id="stage">
+    <div class="scene">
+      <div class="book" id="book">
+        <div class="back"></div>
+        <div class="block"></div>
+
+        <!-- Les pages sont ajoutées ici par le script -->
+
+        <div class="leaf cover" id="cover">
+          <button class="face cover-front" id="openBook" type="button" aria-label="Ouvrir Love Letter">
+            <span class="cover-border"></span>
+            <span class="monogram">A ?</span>
+            <span class="heart">♥</span>
+            <span class="cover-title">Love Letter</span>
+          </button>
+          <div class="face face-back cover-inside"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="below">
+      <p class="hint" id="hint">Touche le livre pour l'ouvrir</p>
+
+      <nav class="page-nav" id="pageNav" aria-label="Pages" hidden>
+        <button id="backPage" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span id="counter" aria-live="polite"></span>
+        <button id="nextPage" type="button" aria-label="Page suivante">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </nav>
+    </div>
+  </main>
+
+  <script>
+/* =========================
+   RÉGLAGES
+   Pour les textes, cherche « TES TEXTES » plus haut.
+   ========================= */
+
+const tracks = [
+  {
+    title: "I Thought I Saw Your Face Today — She & Him",
+    src: "audio/face-today.mp3"
+  },
+
+  {
+    title: "Loving Machine",
+    src: "audio/loving-machine.mp3"
+  }
+];
+
+// Le cri (durées en millisecondes)
+const SCREAM_PAGES = 30;   // nombre de pages remplies de E
+const SCREAM_HOLD = 1700;  // temps de lecture de « JE T'AIME »
+const FASTEST = 65;        // délai entre deux pages au plus rapide
+const SLOWEST = 850;       // délai entre deux pages à la fin
+
+const NORMAL_TURN = 1000;  // durée normale d'une page qui tourne
+
+
+/* =========================
+   ÉLÉMENTS DU SITE
+   ========================= */
+
+const byId = id => document.getElementById(id);
+
+const stage = byId("stage");
+const book = byId("book");
+const cover = byId("cover");
+const openButton = byId("openBook");
+const backButton = byId("backPage");
+const nextButton = byId("nextPage");
+const counter = byId("counter");
+
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+
+/* =========================
+   CRÉATION DES PAGES
+   ========================= */
+
+function createSheet(frontContent, backContent, className = "") {
+  const sheet = document.createElement("div");
+  sheet.className = `leaf sheet ${className}`;
+
+  const front = document.createElement("div");
+  front.className = "face sheet-front";
+  if (frontContent) front.append(frontContent);
+
+  const back = document.createElement("div");
+  back.className = "face face-back sheet-back";
+  if (backContent) back.append(backContent);
+
+  sheet.append(front, back);
+  book.insertBefore(sheet, cover);
+
+  return sheet;
+}
+
+// Récupère les textes écrits plus haut
+function readPages(id) {
+  return [...byId(id).querySelectorAll("article")].map(article => {
+    article.className = "content";
+
+    article.querySelectorAll("p").forEach(p => {
+      p.innerHTML = p.innerHTML.trim();
+    });
+
+    return article;
+  });
+}
+
+const mix = (from, to, amount) => from + (to - from) * amount;
+
+// Remplit une page de E. Le cri enfle, puis s'essouffle.
+// progress va de 0 (début du cri) à 1 (fin du cri).
+function createScream(progress) {
+  const fading = Math.max(0, (progress - .55) / .45);
+
+  const size = progress < .4
+    ? mix(.13, .34, progress / .4)
+    : mix(.34, .08, Math.min(1, (progress - .4) / .5));
+
+  const fullPage = Math.ceil(2.6 / (size * size));
+  const amount = Math.max(1, Math.round(fullPage * (1 - fading) ** 2.2));
+
+  const scream = document.createElement("div");
+  scream.className = "scream";
+  scream.setAttribute("aria-hidden", "true");
+  scream.style.setProperty("--size", size.toFixed(3));
+  scream.style.setProperty("--tilt", `${(Math.random() * 8 - 4).toFixed(1)}deg`);
+  scream.style.opacity = mix(1, .45, fading);
+  // Fin du cri : les E deviennent un murmure
+  const whisper = fading > .6;
+  scream.classList.toggle("is-whisper", whisper);
+  scream.textContent = (whisper ? "e" : "E").repeat(amount);
+
+  return scream;
+}
+
+const before = readPages("pagesBefore").map(text => createSheet(text));
+
+const shout = readPages("pageShout").map(text =>
+  createSheet(text, createScream(0), "shout")
+);
+
+const screams = Array.from({ length: SCREAM_PAGES }, (_, i) => {
+  const progress = i / (SCREAM_PAGES - 1);
+  const isLast = i === SCREAM_PAGES - 1;
+
+  return createSheet(
+    createScream(progress),
+    isLast ? null : createScream(progress),
+    "scream-sheet"
+  );
+});
+
+const after = readPages("pagesAfter").map(text => createSheet(text));
+
+const sheets = [...before, ...shout, ...screams, ...after];
+
+// La couverture se comporte comme la toute première feuille
+const leaves = [cover, ...sheets];
+
+const shoutPage = before.length;
+const lastPage = sheets.length - 1;
+const afterPage = Math.min(shoutPage + 1 + SCREAM_PAGES, lastPage);
+
+
+/* =========================
+   AFFICHAGE DU LIVRE
+   ========================= */
+
+let page = 0;
+let opened = false;
+let screaming = false;
+
+// Heure à laquelle chaque feuille aura fini de tourner
+const movingUntil = leaves.map(() => 0);
+let cleanupTimer;
+
+const turnedLeaves = () => opened ? page + 1 : 0;
+
+// Seules les feuilles utiles restent affichées : le livre reste fluide
+function showUsefulLeaves() {
+  const now = performance.now();
+  const turned = turnedLeaves();
+  const still = i => movingUntil[i] <= now;
+
+  let left = turned - 1;
+  while (left > 0 && !still(left)) left--;
+
+  let right = turned;
+  while (right < leaves.length && !still(right)) right++;
+
+  leaves.forEach((leaf, i) => {
+    const useful =
+      i === 0 || i === left || i === right || i === turned + 1 || !still(i);
+
+    leaf.hidden = !useful;
+
+    if (!useful) leaf.classList.remove("flip-forward", "flip-back");
+  });
+}
+
+function render(duration = NORMAL_TURN) {
+  const turned = turnedLeaves();
+  const now = performance.now();
+
+  leaves.forEach((leaf, i) => {
+    const isTurned = i < turned;
+    const changed = leaf.classList.contains("is-turned") !== isTurned;
+
+    if (changed && !leaf.hidden) {
+      movingUntil[i] = now + duration + 60;
+      leaf.style.setProperty("--time", `${duration}ms`);
+      leaf.classList.toggle("flip-forward", isTurned);
+      leaf.classList.toggle("flip-back", !isTurned);
+    }
+
+    leaf.classList.toggle("is-turned", isTurned);
+
+    // Ordre d'empilement : inversé une fois la feuille tournée
+    leaf.style.setProperty("--depth", isTurned ? i + 1 : leaves.length - i);
+
+    // Seule la feuille visible à droite est lue et cliquable
+    leaf.inert = i !== turned;
+  });
+
+  showUsefulLeaves();
+  clearTimeout(cleanupTimer);
+  cleanupTimer = setTimeout(showUsefulLeaves, duration + 100);
+
+  shout.forEach(sheet => {
+    sheet.classList.toggle("is-shouting", opened && page === shoutPage);
+  });
+
+  book.classList.toggle("is-open", opened);
+
+  byId("hint").hidden = opened;
+  byId("pageNav").hidden = !opened;
+
+  // Après la page 5, le compteur déborde : 6 / 5, 7 / 5...
+  counter.setAttribute("aria-live", screaming ? "off" : "polite");
+  counter.textContent = `${page + 1} / ${before.length}`;
+
+  backButton.setAttribute(
+    "aria-label",
+    page === 0 ? "Fermer le livre" : "Page précédente"
+  );
+
+  nextButton.disabled = page === lastPage;
+}
+
+function goTo(target, duration) {
+  page = target;
+  render(duration);
+}
+
+
+/* =========================
+   LE CRI
+   ========================= */
+
+// Change à chaque nouveau défilement : l'ancien s'arrête tout seul
+let currentRun = 0;
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function scream() {
+  const run = ++currentRun;
+  screaming = true;
+
+  goTo(shoutPage);
+  await wait(NORMAL_TURN + SCREAM_HOLD);
+  if (run !== currentRun) return;
+
+  // Animations réduites : on passe directement à la suite
+  if (reducedMotion.matches) {
+    screaming = false;
+    goTo(afterPage);
+    return;
+  }
+
+  const firstPage = page;
+  const distance = afterPage - firstPage;
+
+  while (page < afterPage) {
+    const progress = (page - firstPage) / distance;
+
+    // Accélère au début, puis ralentit de plus en plus
+    const speedUp = Math.max(0, 1 - progress / .15);
+    const slowDown = Math.max(0, (progress - .55) / .45) ** 2;
+
+    const pause =
+      mix(FASTEST, 260, speedUp) + mix(0, SLOWEST - FASTEST, slowDown);
+    const duration = mix(380, NORMAL_TURN, Math.max(speedUp * .5, slowDown));
+
+    if (page + 1 === afterPage) screaming = false;
+
+    goTo(page + 1, duration);
+    await wait(pause);
+    if (run !== currentRun) return;
+  }
+}
+
+// Retour en arrière : les E se rembobinent jusqu'à la page 5
+async function rewind() {
+  const run = ++currentRun;
+  const target = Math.max(0, shoutPage - 1);
+
+  if (reducedMotion.matches) {
+    goTo(target);
+    return;
+  }
+
+  screaming = true;
+
+  while (page > target) {
+    if (page - 1 === target) screaming = false;
+
+    goTo(page - 1, page - 1 === target ? 700 : 340);
+    await wait(45);
+    if (run !== currentRun) return;
+  }
+}
+
+
+/* =========================
+   OUVRIR, FERMER, TOURNER
+   ========================= */
+
+let musicStarted = false;
+
+function openBook() {
+  opened = true;
+  render();
+  nextButton.focus({ preventScroll: true });
+
+  // La musique démarre à la première ouverture seulement
+  if (!musicStarted) {
+    musicStarted = true;
+    play();
+  }
+}
+
+function closeBook() {
+  currentRun++;
+  screaming = false;
+  opened = false;
+  goTo(0);
+  openButton.focus({ preventScroll: true });
+}
+
+function turn(direction) {
+  if (!opened || screaming) return;
+
+  const target = page + direction;
+
+  if (target < 0) {
+    closeBook();
+  } else if (target > lastPage) {
+    return;
+  } else if (direction > 0 && target === shoutPage) {
+    scream();
+  } else if (direction < 0 && page >= shoutPage && target < afterPage) {
+    rewind();
+  } else {
+    goTo(target);
+  }
+}
+
+openButton.addEventListener("click", openBook);
+backButton.addEventListener("click", () => turn(-1));
+nextButton.addEventListener("click", () => turn(1));
+
+
+/* Clic sur la page de droite ou de gauche */
+
+stage.addEventListener("click", e => {
+  if (!opened || e.target.closest("button, a")) return;
+
+  // Ne tourne pas la page si du texte est sélectionné
+  if (String(getSelection())) return;
+
+  const box = book.getBoundingClientRect();
+  const fromSpine = e.clientX - box.left;
+
+  const outside =
+    Math.abs(fromSpine) > box.width ||
+    e.clientY < box.top ||
+    e.clientY > box.bottom;
+
+  if (!outside) turn(fromSpine > 0 ? 1 : -1);
+});
+
+
+/* Navigation au clavier */
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") turn(1);
+  if (e.key === "ArrowLeft") turn(-1);
+  if (e.key === "Escape" && opened) closeBook();
+});
+
+
+/* Glissement du doigt sur mobile */
+
+let touchStart = null;
+
+stage.addEventListener("touchstart", e => {
+  const { clientX, clientY } = e.changedTouches[0];
+  touchStart = { x: clientX, y: clientY };
+}, { passive: true });
+
+stage.addEventListener("touchend", e => {
+  if (!touchStart) return;
+
+  const { clientX, clientY } = e.changedTouches[0];
+  const dx = clientX - touchStart.x;
+  const dy = clientY - touchStart.y;
+  touchStart = null;
+
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    turn(dx < 0 ? 1 : -1);
+  }
+}, { passive: true });
+
+
+/* =========================
+   LECTEUR MUSICAL
+   ========================= */
+
+const audio = byId("audio");
+const toggle = byId("toggle");
+
+let track = 0;
+
+function loadTrack() {
+  audio.src = tracks[track].src;
+  byId("track").textContent = tracks[track].title;
+}
+
+function play() {
+  audio.play().catch(() => {
+    // Lecture refusée par le navigateur ou fichier absent :
+    // le bouton lecture reste disponible.
+  });
+}
+
+function changeTrack(delta) {
+  track = (track + delta + tracks.length) % tracks.length;
+  loadTrack();
+  play();
+}
+
+function updatePlayer() {
+  const playing = !audio.paused;
+
+  toggle.classList.toggle("is-playing", playing);
+  toggle.setAttribute(
+    "aria-label",
+    playing ? "Mettre en pause" : "Lire la musique"
+  );
+  byId("record").classList.toggle("is-playing", playing);
+}
+
+toggle.addEventListener("click", () => {
+  musicStarted = true;
+
+  if (audio.paused) play();
+  else audio.pause();
+});
+
+byId("prev").addEventListener("click", () => changeTrack(-1));
+byId("next").addEventListener("click", () => changeTrack(1));
+
+audio.addEventListener("play", updatePlayer);
+audio.addEventListener("pause", updatePlayer);
+audio.addEventListener("ended", () => changeTrack(1));
+
+audio.addEventListener("error", () => {
+  byId("track").textContent = "Musique indisponible";
+  console.warn("Fichier audio introuvable ou illisible :", tracks[track].src);
+  audio.pause();
+  updatePlayer();
+});
+
+
+/* =========================
+   DÉMARRAGE DU SITE
+   ========================= */
+
+loadTrack();
+render();
+  </script>
+</body>
+</html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#e6d3ba">
+  <title>Love Letter</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=La+Belle+Aurore&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 
