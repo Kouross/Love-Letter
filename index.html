@@ -99,14 +99,12 @@ button:disabled {
 }
 
 .scene {
-  perspective: 2000px;
-  animation: arrive 1.2s ease-out both;
+  animation: arrive .8s ease-out;
 }
 
 @keyframes arrive {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(.97);
   }
 }
 
@@ -114,7 +112,6 @@ button:disabled {
   position: relative;
   width: var(--w);
   aspect-ratio: 3 / 4;
-  transform-style: preserve-3d;
   transition: transform 1s var(--ease);
 }
 
@@ -126,35 +123,45 @@ button:disabled {
 
 
 /* =========================
-   FEUILLES (couverture et pages)
+   FACES DES FEUILLES (couverture et pages)
+   Chaque face tourne seule autour de la reliure. L'ordre est donné
+   par z-index : deux feuilles ne peuvent donc pas se traverser.
    ========================= */
-
-.leaf {
-  position: absolute;
-  inset: 0;
-  transform-origin: left center;
-  transform-style: preserve-3d;
-  transform: translateZ(calc(var(--depth, 1) * .25px)) rotateY(0deg);
-  transition: transform var(--time, 1s) var(--ease);
-}
-
-.leaf.is-turned {
-  transform: translateZ(calc(var(--depth, 1) * .25px)) rotateY(-180deg);
-}
 
 .face {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
   width: 100%;
-  height: 100%;
-  border-radius: 4px 12px 12px 4px;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+  transition: transform var(--time, 1s) var(--ease);
 }
 
-.face-back {
-  transform: rotateY(180deg);
+/* Recto : à droite de la reliure */
+
+.right {
+  left: 0;
+  transform-origin: left center;
+  transform: perspective(2000px) rotateY(0deg);
+  border-radius: 4px 12px 12px 4px;
+}
+
+.right.is-turned {
+  transform: perspective(2000px) rotateY(-180deg);
+}
+
+/* Verso : à gauche de la reliure */
+
+.left {
+  right: calc(100% - 1px); /* 1px de recouvrement : pas de jour au milieu */
+  transform-origin: right center;
+  transform: perspective(2000px) rotateY(180deg);
   border-radius: 12px 4px 4px 12px;
+}
+
+.left.is-turned {
+  transform: perspective(2000px) rotateY(0deg);
 }
 
 
@@ -179,11 +186,7 @@ button:disabled {
   inset: 7px 9px 7px 0;
   border-radius: 2px 7px 7px 2px;
   background: #ecd9b6;
-  box-shadow:
-    1px 1px 0 #c9b28d,
-    2px 2px 0 #f3e4c6,
-    3px 3px 0 #c9b28d,
-    4px 4px 0 #f3e4c6;
+  box-shadow: 3px 3px 0 #d8c39c;
 }
 
 .cover-front {
@@ -191,20 +194,13 @@ button:disabled {
   color: var(--gold);
   text-align: center;
 
-  background:
-    repeating-linear-gradient(
-      90deg,
-      #ffffff06 0px,
-      #00000008 2px,
-      transparent 4px
-    ),
-    linear-gradient(
-      100deg,
-      #4b291a,
-      #78472c 12%,
-      #704027 75%,
-      #55301e
-    );
+  background: linear-gradient(
+    100deg,
+    #4b291a,
+    #78472c 12%,
+    #704027 75%,
+    #55301e
+  );
 
   box-shadow:
     inset 7px 0 12px #29150c88,
@@ -283,65 +279,47 @@ button:disabled {
     0 24px 40px #49311d66;
 }
 
-/* La couverture se soulève un peu au survol */
-
-@media (hover: hover) {
-  .book:not(.is-open):hover .cover {
-    transform: translateZ(calc(var(--depth) * .25px)) rotateY(-14deg);
-  }
-}
-
 
 /* =========================
    PAGES
    ========================= */
 
 .sheet {
-  inset: 7px 9px 7px 0;
+  top: 7px;
+  bottom: 7px;
+  width: calc(100% - 9px);
+  overflow: hidden;
 }
 
-.sheet .face {
+.sheet.right {
+  display: flex;
+  padding: 11% 10% 11% 13%;
+  overflow-y: auto;
   border-radius: 2px 7px 7px 2px;
-  background:
-    linear-gradient(
-      90deg,
-      #cdb68f,
-      #f3e3c6 7%,
-      #fdf2dc 45%,
-      #f6e7cb
-    );
-  box-shadow: inset 0 0 22px #b8946244;
+  background: linear-gradient(90deg, #cfb991, #f0dfc0 5%, #faeed7 13%);
 }
 
-.sheet .face-back {
+.sheet.left {
   border-radius: 7px 2px 2px 7px;
-  background:
-    linear-gradient(
-      270deg,
-      #cdb68f,
-      #f0dfc0 7%,
-      #faeed6 45%,
-      #f3e3c6
-    );
+  background: linear-gradient(270deg, #cfb991, #eedcbc 5%, #f8ebd2 13%);
 }
 
 /* Ombre qui passe sur la feuille pendant qu'elle tourne */
 
-.sheet .face::after {
+.sheet::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   background: #3a2110;
   opacity: 0;
   pointer-events: none;
 }
 
-.sheet.flip-forward .face::after {
+.sheet.flip-forward::after {
   animation: shade-forward var(--time, 1s) ease-in-out;
 }
 
-.sheet.flip-back .face::after {
+.sheet.flip-back::after {
   animation: shade-back var(--time, 1s) ease-in-out;
 }
 
@@ -355,12 +333,6 @@ button:disabled {
   50% {
     opacity: .22;
   }
-}
-
-.sheet-front {
-  display: flex;
-  padding: 11% 10% 11% 13%;
-  overflow-y: auto;
 }
 
 /* margin: auto centre un texte court et laisse défiler un texte long */
@@ -392,7 +364,7 @@ button:disabled {
    LE CRI
    ========================= */
 
-.shout .sheet-front {
+.sheet.shout {
   padding: 5%;
 }
 
@@ -441,11 +413,16 @@ button:disabled {
   }
 }
 
-/* Les E débordent un peu de la feuille, qui les coupe au bord */
+/* Les E débordent un peu du cadre, qui les coupe avant le bord */
 
-.sheet-back,
-.shout .sheet-front,
-.scream-sheet .sheet-front {
+.sheet.shout,
+.sheet.scream-sheet {
+  overflow: hidden;
+}
+
+.scream-frame {
+  position: absolute;
+  inset: 2px;
   overflow: hidden;
 }
 
@@ -527,6 +504,10 @@ button:disabled {
   .controls button:hover {
     background: #5034211f;
   }
+
+  .controls #toggle:hover {
+    background: #83503a;
+  }
 }
 
 
@@ -543,6 +524,10 @@ button:disabled {
   align-items: center;
   gap: 10px;
   max-width: calc(100% - 40px);
+  padding: 6px 6px 6px 20px;
+  border-radius: 40px;
+  background: #f3e4cb;
+  box-shadow: 0 2px 8px #49311d33;
   color: #503421;
 }
 
@@ -556,13 +541,29 @@ button:disabled {
 
 .controls {
   display: flex;
+  align-items: center;
+  gap: 2px;
   flex-shrink: 0;
+}
+
+.controls button {
+  touch-action: manipulation;
+}
+
+.controls button:active {
+  transform: scale(.92);
 }
 
 .controls svg {
   width: 22px;
   height: 22px;
   fill: currentColor;
+  pointer-events: none;
+}
+
+.controls #toggle {
+  background: #6d3f28;
+  color: #fff4de;
 }
 
 #toggle .icon-pause,
@@ -576,8 +577,8 @@ button:disabled {
 
 .record {
   flex-shrink: 0;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -640,9 +641,11 @@ button:disabled {
   }
 
   .player {
-    left: 16px;
-    right: 16px;
+    left: 10px;
+    right: 10px;
     max-width: none;
+    padding-left: 16px;
+    gap: 8px;
   }
 
   .track {
@@ -771,15 +774,14 @@ button:disabled {
 
         <!-- Les pages sont ajoutées ici par le script -->
 
-        <div class="leaf cover" id="cover">
-          <button class="face cover-front" id="openBook" type="button" aria-label="Ouvrir Love Letter">
-            <span class="cover-border"></span>
-            <span class="monogram">A ?</span>
-            <span class="heart">♥</span>
-            <span class="cover-title">Love Letter</span>
-          </button>
-          <div class="face face-back cover-inside"></div>
-        </div>
+        <div class="face left cover-inside" id="coverInside"></div>
+
+        <button class="face right cover-front" id="openBook" type="button" aria-label="Ouvrir Love Letter">
+          <span class="cover-border"></span>
+          <span class="monogram">A ?</span>
+          <span class="heart">♥</span>
+          <span class="cover-title">Love Letter</span>
+        </button>
       </div>
     </div>
 
@@ -833,7 +835,7 @@ const byId = id => document.getElementById(id);
 
 const stage = byId("stage");
 const book = byId("book");
-const cover = byId("cover");
+const coverInside = byId("coverInside");
 const openButton = byId("openBook");
 const backButton = byId("backPage");
 const nextButton = byId("nextPage");
@@ -846,22 +848,20 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
    CRÉATION DES PAGES
    ========================= */
 
+// Une feuille = un recto (à droite du livre) et un verso (à gauche)
 function createSheet(frontContent, backContent, className = "") {
-  const sheet = document.createElement("div");
-  sheet.className = `leaf sheet ${className}`;
-
   const front = document.createElement("div");
-  front.className = "face sheet-front";
+  front.className = `face right sheet ${className}`;
   if (frontContent) front.append(frontContent);
 
   const back = document.createElement("div");
-  back.className = "face face-back sheet-back";
+  back.className = "face left sheet";
   if (backContent) back.append(backContent);
 
-  sheet.append(front, back);
-  book.insertBefore(sheet, cover);
+  book.insertBefore(front, coverInside);
+  book.insertBefore(back, coverInside);
 
-  return sheet;
+  return { front, back };
 }
 
 // Récupère les textes écrits plus haut
@@ -902,7 +902,12 @@ function createScream(progress) {
   scream.classList.toggle("is-whisper", whisper);
   scream.textContent = (whisper ? "e" : "E").repeat(amount);
 
-  return scream;
+  // Ce cadre garde les E à 2px du bord : pas de trait rouge sur la tranche
+  const frame = document.createElement("div");
+  frame.className = "scream-frame";
+  frame.append(scream);
+
+  return frame;
 }
 
 const before = readPages("pagesBefore").map(text => createSheet(text));
@@ -927,7 +932,14 @@ const after = readPages("pagesAfter").map(text => createSheet(text));
 const sheets = [...before, ...shout, ...screams, ...after];
 
 // La couverture se comporte comme la toute première feuille
-const leaves = [cover, ...sheets];
+const leaves = [{ front: openButton, back: coverInside }, ...sheets];
+
+// À droite, la première feuille est au-dessus. À gauche, c'est la dernière.
+leaves.forEach(({ front, back }, i) => {
+  front.style.zIndex = leaves.length - i;
+  back.style.zIndex = i + 1;
+  back.inert = true;
+});
 
 const shoutPage = before.length;
 const lastPage = sheets.length - 1;
@@ -960,13 +972,13 @@ function showUsefulLeaves() {
   let right = turned;
   while (right < leaves.length && !still(right)) right++;
 
-  leaves.forEach((leaf, i) => {
-    const useful =
-      i === 0 || i === left || i === right || i === turned + 1 || !still(i);
+  leaves.forEach(({ front, back }, i) => {
+    const useful = i === 0 || i === left || i === right || !still(i);
 
-    leaf.hidden = !useful;
-
-    if (!useful) leaf.classList.remove("flip-forward", "flip-back");
+    [front, back].forEach(face => {
+      face.hidden = !useful;
+      if (!useful) face.classList.remove("flip-forward", "flip-back");
+    });
   });
 }
 
@@ -974,32 +986,33 @@ function render(duration = NORMAL_TURN) {
   const turned = turnedLeaves();
   const now = performance.now();
 
-  leaves.forEach((leaf, i) => {
+  leaves.forEach(({ front, back }, i) => {
     const isTurned = i < turned;
-    const changed = leaf.classList.contains("is-turned") !== isTurned;
+    const changed = front.classList.contains("is-turned") !== isTurned;
+    const moves = changed && !front.hidden;
 
-    if (changed && !leaf.hidden) {
-      movingUntil[i] = now + duration + 60;
-      leaf.style.setProperty("--time", `${duration}ms`);
-      leaf.classList.toggle("flip-forward", isTurned);
-      leaf.classList.toggle("flip-back", !isTurned);
-    }
+    if (moves) movingUntil[i] = now + duration + 60;
 
-    leaf.classList.toggle("is-turned", isTurned);
+    [front, back].forEach(face => {
+      if (moves) {
+        face.style.setProperty("--time", `${duration}ms`);
+        face.classList.toggle("flip-forward", isTurned);
+        face.classList.toggle("flip-back", !isTurned);
+      }
 
-    // Ordre d'empilement : inversé une fois la feuille tournée
-    leaf.style.setProperty("--depth", isTurned ? i + 1 : leaves.length - i);
+      face.classList.toggle("is-turned", isTurned);
+    });
 
-    // Seule la feuille visible à droite est lue et cliquable
-    leaf.inert = i !== turned;
+    // Seule la page visible à droite est lue et cliquable
+    front.inert = i !== turned;
   });
 
   showUsefulLeaves();
   clearTimeout(cleanupTimer);
   cleanupTimer = setTimeout(showUsefulLeaves, duration + 100);
 
-  shout.forEach(sheet => {
-    sheet.classList.toggle("is-shouting", opened && page === shoutPage);
+  shout.forEach(({ front }) => {
+    front.classList.toggle("is-shouting", opened && page === shoutPage);
   });
 
   book.classList.toggle("is-open", opened);
@@ -1209,10 +1222,13 @@ function loadTrack() {
 }
 
 function play() {
+  // Après une erreur de chargement, on redemande le fichier
+  if (audio.error) loadTrack();
+
   audio.play().catch(() => {
     // Lecture refusée par le navigateur ou fichier absent :
     // le bouton lecture reste disponible.
-  });
+  }).finally(updatePlayer);
 }
 
 function changeTrack(delta) {
@@ -1221,8 +1237,19 @@ function changeTrack(delta) {
   play();
 }
 
+// Comme sur un vrai lecteur : après 3 secondes, « précédent »
+// remet le morceau au début au lieu de changer de musique
+function previousTrack() {
+  if (audio.currentTime > 3) {
+    audio.currentTime = 0;
+    play();
+  } else {
+    changeTrack(-1);
+  }
+}
+
 function updatePlayer() {
-  const playing = !audio.paused;
+  const playing = !audio.paused && !audio.error;
 
   toggle.classList.toggle("is-playing", playing);
   toggle.setAttribute(
@@ -1235,12 +1262,19 @@ function updatePlayer() {
 toggle.addEventListener("click", () => {
   musicStarted = true;
 
-  if (audio.paused) play();
+  if (audio.paused || audio.error) play();
   else audio.pause();
 });
 
-byId("prev").addEventListener("click", () => changeTrack(-1));
-byId("next").addEventListener("click", () => changeTrack(1));
+byId("prev").addEventListener("click", () => {
+  musicStarted = true;
+  previousTrack();
+});
+
+byId("next").addEventListener("click", () => {
+  musicStarted = true;
+  changeTrack(1);
+});
 
 audio.addEventListener("play", updatePlayer);
 audio.addEventListener("pause", updatePlayer);
@@ -1249,7 +1283,6 @@ audio.addEventListener("ended", () => changeTrack(1));
 audio.addEventListener("error", () => {
   byId("track").textContent = "Musique indisponible";
   console.warn("Fichier audio introuvable ou illisible :", tracks[track].src);
-  audio.pause();
   updatePlayer();
 });
 
@@ -1261,145 +1294,5 @@ audio.addEventListener("error", () => {
 loadTrack();
 render();
   </script>
-</body>
-</html>
-<!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#e6d3ba">
-  <title>Love Letter</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=La+Belle+Aurore&display=swap">
-  <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-  <h1 class="sr-only">Love Letter</h1>
-
-
-  <!-- Pages 1 à 5, avant le cri -->
-  <div id="pagesBefore" hidden>
-
-    <!-- Page 1 -->
-    <article>
-      <p>viens ecrire ici!</p>
-    </article>
-
-    <!-- Page 2 -->
-    <article>
-      <p>viens ecrire ici!</p>
-    </article>
-
-    <!-- Page 3 -->
-    <article>
-      <p>viens ecrire ici!</p>
-    </article>
-
-    <!-- Page 4 -->
-    <article>
-      <p>viens ecrire ici!</p>
-    </article>
-
-    <!-- Page 5 -->
-    <article>
-      <p>viens ecrire ici!</p>
-    </article>
-
-  </div>
-
-  <!-- Page 6/5 : le cri. Les pages de E sont créées par script.js -->
-  <div id="pageShout" hidden>
-    <article>
-      <p>JE T'AIME</p>
-    </article>
-  </div>
-
-  <!-- La suite, après le cri -->
-  <div id="pagesAfter" hidden>
-
-    <!-- Suite 1 -->
-    <article>
-      <p>viens ecrire ici!</p>
-    </article>
-
-    <!-- Suite 2 -->
-    <article>
-      <p>viens ecrire ici!</p>
-    </article>
-
-    <!-- Suite 3 -->
-    <article>
-      <p>viens ecrire ici!</p>
-    </article>
-
-  </div>
-
-  <!-- ================== FIN DE TES TEXTES ================== -->
-
-
-  <aside class="player" aria-label="Lecteur musical">
-    <p id="track" class="track" aria-live="polite"></p>
-
-    <div class="controls">
-      <button id="prev" type="button" aria-label="Musique précédente">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM19 5v14L9 12z"/></svg>
-      </button>
-      <button id="toggle" type="button" aria-label="Lire la musique">
-        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
-        <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
-      </button>
-      <button id="next" type="button" aria-label="Musique suivante">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg>
-      </button>
-    </div>
-
-    <div class="record" id="record" aria-hidden="true">
-      <div class="label">♥</div>
-    </div>
-
-    <audio id="audio" preload="metadata"></audio>
-  </aside>
-
-  <main class="stage" id="stage">
-    <div class="scene">
-      <div class="book" id="book">
-        <div class="back"></div>
-        <div class="block"></div>
-
-        <!-- Les pages sont ajoutées ici par script.js -->
-
-        <div class="leaf cover" id="cover">
-          <button class="face cover-front" id="openBook" type="button" aria-label="Ouvrir Love Letter">
-            <span class="cover-border"></span>
-            <span class="monogram">A ?</span>
-            <span class="heart">♥</span>
-            <span class="cover-title">Love Letter</span>
-          </button>
-          <div class="face face-back cover-inside"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="below">
-      <p class="hint" id="hint">Touche le livre pour l'ouvrir</p>
-
-      <nav class="page-nav" id="pageNav" aria-label="Pages" hidden>
-        <button id="backPage" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-        </button>
-        <span id="counter" aria-live="polite"></span>
-        <button id="nextPage" type="button" aria-label="Page suivante">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
-      </nav>
-    </div>
-  </main>
-
-  <script src="script.js"></script>
 </body>
 </html>
