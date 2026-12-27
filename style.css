@@ -1,36 +1,399 @@
-* { box-sizing: border-box }
-body { margin:0; min-height:100vh; color:#39251c; background:radial-gradient(ellipse at 48% 35%,#f0dfc8,#c9ad8b 70%,#a88a6c); font-family:Georgia,serif; overflow-x:hidden }
-button { cursor:pointer; font:inherit }
-button:focus-visible { outline:3px solid #a72c38; outline-offset:5px }
-.stage { min-height:100vh; display:grid; place-items:center; padding:110px 24px 45px; perspective:1800px }
-.book { position:relative; width:min(440px,78vw); height:min(590px,72vh); min-height:300px; transform-style:preserve-3d; animation:arrive 1.4s ease-out both }
-@keyframes arrive { from { transform:scale(.97) } to { transform:scale(1) } }
-.back,.paper,.cover { position:absolute; inset:0; border-radius:5px 13px 13px 5px }
-.back { background:#593624; box-shadow:0 20px 35px #49311d55, 4px 5px 0 #61402d }
-.cover { width:100%; border:0; color:#f0d7a5; background:repeating-linear-gradient(90deg,#ffffff06 0px,#00000008 2px,transparent 4px),linear-gradient(100deg,#4b291a,#78472c 12%,#704027 75%,#55301e); box-shadow:inset 7px 0 12px #29150c88,inset -2px 0 4px #d5a77b66; transform-origin:left center; backface-visibility:hidden; display:grid; place-items:center }
-.cover-border { position:absolute; inset:18px 17px 18px 24px; border:1px solid #d5ac7466; border-radius:3px 8px 8px 3px; pointer-events:none }
-.heart { color:#bf2936; font-size:clamp(64px,12vw,115px); text-shadow:0 3px 3px #31130e99; line-height:1 }
-.cover-title { position:absolute; bottom:11%; letter-spacing:.25em; font-size:15px }
-.paper { background:repeating-linear-gradient(90deg,transparent 0 3px,#a98c6010 4px 5px),linear-gradient(90deg,#d9c4a0,#f8ead2 7%,#fff4de 80%,#e6d2ae); box-shadow:inset 9px 0 14px #9f795d33,2px 2px 0 #cab493; overflow:hidden; transform-origin:left center }
-.paper[hidden] { display:none }
-h1 { text-align:center; font-size:clamp(28px,5vw,43px); font-weight:normal; margin:12% 0 0 }
-.content { position:absolute; inset:25% 10%; display:grid; place-items:center; text-align:center; font-size:clamp(18px,3vw,25px); white-space:pre-wrap; overflow:auto }
-.page-nav { position:absolute; bottom:5%; left:9%; right:9%; display:flex; align-items:center; justify-content:space-between; color:#76573f }
-.page-nav button,.controls button { border:0; background:transparent; color:inherit; font-size:24px; padding:5px 9px }
-button:disabled { opacity:.25; cursor:default }
-.turn { position:absolute; inset:0; border-radius:5px 13px 13px 5px; background:linear-gradient(90deg,#dfcba7,#fff1d7 12%,#e6d2ae); transform-origin:left center; pointer-events:none; backface-visibility:hidden; z-index:5; box-shadow:2px 3px 10px #62492f55 }
-.turn.forward { animation:forward .75s ease-in-out forwards }
-.turn.reverse { animation:reverse .75s ease-in-out forwards }
-@keyframes forward { 0% { transform:rotateY(0) } 100% { transform:rotateY(-175deg); opacity:0 } }
-@keyframes reverse { 0% { transform:rotateY(-175deg); opacity:0 } 100% { transform:rotateY(0); opacity:1 } }
-.cover.opening { animation:openCover .9s ease-in-out forwards; pointer-events:none }
-@keyframes openCover { to { transform:rotateY(-175deg) } }
-.player { position:absolute; top:16px; right:22px; display:flex; align-items:center; gap:9px; z-index:10; color:#503421 }
-.controls { display:flex; align-items:center }
-.controls button { font-size:19px; padding:5px 7px }
-.record { width:64px; height:64px; border-radius:50%; display:grid; place-items:center; background:repeating-radial-gradient(circle,#242323 0px,#242323 2px,#393737 3px,#161616 4px); box-shadow:0 3px 6px #38281966; animation:spin 4s linear infinite; animation-play-state:paused }
-.record.playing { animation-play-state:running }
-.label { border-radius:50%; width:24px; height:24px; background:#a43c36; color:#f0c699; display:grid; place-items:center; font-size:12px }
-@keyframes spin { to { transform:rotate(360deg) } }
-.track { position:absolute; top:100%; right:0; text-align:right; font-size:11px; max-width:220px }
-@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important } }
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: #39251c;
+  background: radial-gradient(
+    ellipse at 48% 35%,
+    #f0dfc8,
+    #c9ad8b 70%,
+    #a88a6c
+  );
+  font-family: Georgia, serif;
+  overflow-x: hidden;
+}
+
+button {
+  cursor: pointer;
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 3px solid #a72c38;
+  outline-offset: 5px;
+}
+
+/* Espace du livre */
+
+.stage {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 110px 24px 45px;
+  perspective: 1800px;
+}
+
+.book {
+  position: relative;
+  width: min(440px, 44vw);
+  height: min(590px, 72vh);
+  min-height: 300px;
+  transform-style: preserve-3d;
+  transform: translateX(0);
+  transition: transform .95s ease-in-out;
+}
+
+/* Léger zoom à l'arrivée */
+
+.book:not(.is-open) {
+  animation: arrive 1.4s ease-out both;
+}
+
+@keyframes arrive {
+  from {
+    transform: scale(.97);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Recentrage du livre ouvert */
+
+.book.is-open {
+  transform: translateX(50%);
+}
+
+.back,
+.paper,
+.cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px 13px 13px 5px;
+}
+
+.back {
+  background: #593624;
+  box-shadow:
+    0 20px 35px #49311d55,
+    4px 5px 0 #61402d;
+}
+
+/* Couverture */
+
+.cover {
+  width: 100%;
+  border: 0;
+  display: block;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  transform-origin: left center;
+  backface-visibility: visible;
+  transform: rotateY(0);
+}
+
+.cover-front,
+.cover-inside {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px 13px 13px 5px;
+  backface-visibility: hidden;
+}
+
+.cover-front {
+  display: grid;
+  place-items: center;
+  color: #f0d7a5;
+
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #ffffff06 0px,
+      #00000008 2px,
+      transparent 4px
+    ),
+    linear-gradient(
+      100deg,
+      #4b291a,
+      #78472c 12%,
+      #704027 75%,
+      #55301e
+    );
+
+  box-shadow:
+    inset 7px 0 12px #29150c88,
+    inset -2px 0 4px #d5a77b66;
+}
+
+.cover-border {
+  position: absolute;
+  inset: 18px 17px 18px 24px;
+  border: 1px solid #d5ac7466;
+  border-radius: 3px 8px 8px 3px;
+  pointer-events: none;
+}
+
+.monogram {
+  position: absolute;
+  top: 12%;
+  font-size: clamp(16px, 3vw, 26px);
+  letter-spacing: .12em;
+}
+
+.heart {
+  color: #bf2936;
+  font-size: clamp(48px, 9vw, 115px);
+  text-shadow: 0 3px 3px #31130e99;
+  line-height: 1;
+}
+
+.cover-title {
+  position: absolute;
+  bottom: 11%;
+  letter-spacing: .25em;
+  font-size: clamp(10px, 2vw, 15px);
+}
+
+/* Intérieur marron de la couverture */
+
+.cover-inside {
+  transform: rotateY(180deg);
+
+  background: linear-gradient(
+    90deg,
+    #593624,
+    #805237 90%,
+    #b28a60
+  );
+
+  box-shadow: inset 0 0 18px #30190e88;
+  border: 8px solid #68412c;
+}
+
+/* La couverture reste à gauche */
+
+.cover.opening {
+  transform: rotateY(-180deg);
+  transition: transform .95s ease-in-out;
+  pointer-events: none;
+}
+
+/* Pages du livre */
+
+.paper {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 3px,
+      #a98c6010 4px 5px
+    ),
+    linear-gradient(
+      90deg,
+      #d9c4a0,
+      #f8ead2 7%,
+      #fff4de 80%,
+      #e6d2ae
+    );
+
+  box-shadow:
+    inset 9px 0 14px #9f795d33,
+    2px 2px 0 #cab493;
+
+  overflow: hidden;
+  transform-origin: left center;
+}
+
+.paper[hidden] {
+  display: none;
+}
+
+h1 {
+  text-align: center;
+  font-size: clamp(24px, 4vw, 43px);
+  font-weight: normal;
+  margin: 12% 0 0;
+}
+
+.content {
+  position: absolute;
+  inset: 25% 10%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: clamp(16px, 2.5vw, 25px);
+  white-space: pre-wrap;
+  overflow: auto;
+}
+
+/* Navigation */
+
+.page-nav {
+  position: absolute;
+  bottom: 5%;
+  left: 9%;
+  right: 9%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #76573f;
+}
+
+.page-nav button,
+.controls button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 24px;
+  padding: 5px 9px;
+}
+
+button:disabled {
+  opacity: .25;
+  cursor: default;
+}
+
+/* Animation des pages */
+
+.turn {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px 13px 13px 5px;
+
+  background: linear-gradient(
+    90deg,
+    #dfcba7,
+    #fff1d7 12%,
+    #e6d2ae
+  );
+
+  transform-origin: left center;
+  pointer-events: none;
+  backface-visibility: hidden;
+  z-index: 5;
+  box-shadow: 2px 3px 10px #62492f55;
+}
+
+.turn.forward {
+  animation: forward .75s ease-in-out forwards;
+}
+
+.turn.reverse {
+  animation: reverse .75s ease-in-out forwards;
+}
+
+@keyframes forward {
+  0% {
+    transform: rotateY(0);
+  }
+
+  100% {
+    transform: rotateY(-175deg);
+    opacity: 0;
+  }
+}
+
+@keyframes reverse {
+  0% {
+    transform: rotateY(-175deg);
+    opacity: 0;
+  }
+
+  100% {
+    transform: rotateY(0);
+    opacity: 1;
+  }
+}
+
+/* Lecteur musical en haut à droite */
+
+.player {
+  position: absolute;
+  top: 16px;
+  right: 22px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  z-index: 10;
+  color: #503421;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+}
+
+.controls button {
+  font-size: 19px;
+  padding: 5px 7px;
+}
+
+.record {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+
+  background: repeating-radial-gradient(
+    circle,
+    #242323 0px,
+    #242323 2px,
+    #393737 3px,
+    #161616 4px
+  );
+
+  box-shadow: 0 3px 6px #38281966;
+  animation: spin 4s linear infinite;
+  animation-play-state: paused;
+}
+
+.record.playing {
+  animation-play-state: running;
+}
+
+.label {
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  background: #a43c36;
+  color: #f0c699;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.track {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  text-align: right;
+  font-size: 11px;
+  max-width: 220px;
+}
+
+/* Accessibilité */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .book,
+  .cover.opening {
+    transition-duration: .01ms !important;
+  }
+}
