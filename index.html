@@ -25,7 +25,7 @@
   --hand: "La Belle Aurore", "Segoe Script", "Bradley Hand", cursive;
 
   /* Largeur d'une page : limitée par l'écran, jamais trop petite */
-  --w: clamp(230px, min(43vw, (100svh - 220px) * .75), 440px);
+  --w: clamp(230px, min(43vw, (100svh - 180px) * .75), 440px);
 }
 
 * {
@@ -92,13 +92,14 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 28px;
-  padding: 100px 16px 24px;
+  gap: 18px;
+  padding: 96px 16px 14px;
   overflow: hidden;
   touch-action: pan-y;
 }
 
 .scene {
+  isolation: isolate; /* une photo qui tombe reste sous le lecteur musical */
   animation: arrive .8s ease-out;
 }
 
@@ -293,7 +294,7 @@ button:disabled {
 
 .sheet.right {
   display: flex;
-  padding: 11% 10% 11% 13%;
+  padding: 7% 7% 7% 10%;
   overflow-y: auto;
   border-radius: 2px 7px 7px 2px;
   background: linear-gradient(90deg, #cfb991, #f0dfc0 5%, #faeed7 13%);
@@ -354,9 +355,101 @@ button:disabled {
 
 .content p {
   margin: 0;
-  font-size: max(20px, var(--w) * .072);
-  line-height: 1.6;
+  font-size: var(--text, max(20px, var(--w) * .072));
+  line-height: 1.4;
   white-space: pre-line;
+}
+
+
+.is-long .content::after {
+  content: "↓";
+  position: sticky;
+  bottom: 0;
+  display: block;
+  width: 28px;
+  margin: 0 -18px 0 auto;
+  border-radius: 50%;
+  background: #f0dfc0;
+  color: var(--ink-soft);
+  font: 17px/28px Georgia, serif;
+}
+
+.is-long.is-at-end .content::after {
+  visibility: hidden;
+}
+
+
+/* =========================
+   PHOTOS (page de gauche)
+   ========================= */
+
+/* La photo peut dépasser de la page pendant sa chute */
+.sheet.left.has-photo {
+  overflow: visible;
+}
+
+.sheet.has-photo::after {
+  border-radius: inherit;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  pointer-events: none;
+}
+
+.photo img {
+  display: block;
+  max-width: 82%;
+  max-height: 80%;
+  padding: 3% 3% 10%;
+  background: #fffdf8;
+  border-radius: 2px;
+  box-shadow: 0 3px 9px #3a211066;
+  transform: rotate(var(--tilt));
+  opacity: 0;
+}
+
+.photo.is-dropped img {
+  opacity: 1;
+}
+
+.photo.is-falling img {
+  animation: photo-fall .8s var(--delay, .7s) both;
+}
+
+/* Elle tombe de haut, touche la page, puis se pose */
+
+@keyframes photo-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-55%) scale(1.5) rotate(calc(var(--tilt) * -2.5));
+    box-shadow: 0 50px 45px #3a211033;
+    animation-timing-function: cubic-bezier(.5, 0, .85, .6);
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  62% {
+    transform: translateY(0) scale(.98) rotate(calc(var(--tilt) * 1.5));
+    box-shadow: 0 2px 5px #3a211088;
+    animation-timing-function: ease-out;
+  }
+
+  80% {
+    transform: translateY(-1.5%) scale(1.015) rotate(calc(var(--tilt) * .8));
+    box-shadow: 0 7px 13px #3a211055;
+    animation-timing-function: ease-in;
+  }
+
+  100% {
+    transform: rotate(var(--tilt));
+  }
 }
 
 
@@ -628,16 +721,47 @@ button:disabled {
 
 
 /* =========================
+   ORDINATEUR À PETIT ÉCRAN : pages plus larges
+   ========================= */
+
+@media (min-width: 701px) and (max-height: 780px) {
+  :root {
+    --w: clamp(230px, min(43vw, (100svh - 180px) * .82), 480px);
+  }
+
+  .book {
+    aspect-ratio: 41 / 50;
+  }
+}
+
+
+/* =========================
    MOBILE : une seule page à la fois
    ========================= */
 
 @media (max-width: 700px) {
   :root {
-    --w: clamp(230px, min(84vw, (100svh - 220px) * .75), 440px);
+    --w: min(86vw, 440px);
+  }
+
+  .stage {
+    gap: 14px;
+    padding: 100px 12px 14px;
+  }
+
+  /* Page plus haute sur téléphone : plus de place pour le texte */
+  .book {
+    aspect-ratio: auto;
+    height: clamp(340px, 100svh - 190px, var(--w) * 1.6);
   }
 
   .book.is-open {
     transform: none;
+  }
+
+  /* D'abord la photo (page de gauche), puis le texte (page de droite) */
+  .book.is-open.shows-photo {
+    transform: translateX(100%);
   }
 
   .player {
@@ -677,38 +801,72 @@ button:disabled {
 
   <!-- =====================================================
        TES TEXTES
-       - Remplace chaque « viens ecrire ici! » par ton texte.
+       - Chaque page est entre <p> et </p>.
        - Un retour à la ligne ici = un retour à la ligne dans le livre.
+       - L'écriture rétrécit toute seule si le texte est long.
        - Pour un grand titre, ajoute <h2>Mon titre</h2> avant le <p>.
        - Pour ajouter une page, copie un bloc <article>...</article>.
+       - data-photo = la photo posée sur la page de gauche.
        ===================================================== -->
 
   <!-- Pages 1 à 5, avant le cri -->
   <div id="pagesBefore" hidden>
 
     <!-- Page 1 -->
-    <article>
-      <p>viens ecrire ici!</p>
+    <article data-photo="images/photo1.jpg">
+      <p>
+        bonjour mon amour
+        bon je sais que du coup pour toi ça va être un peu bizarre
+        mais au moins je m'étais dit que sous format comme ça tu pourras jamais perdre la feuille et elle pourrait jamais s'abîmer
+        et en plus ce sera toujours disponible heheheheheheh
+        sache que là quand j'ai commencé on est actuellement le 19 novembre
+        au moment où j'ai écrit cette première page
+        sache que je t'aime plus que tout au monde
+        t'es mon bébé d'amour
+        il n'y a jamais un moment où je t'aimerai moins
+      </p>
     </article>
 
     <!-- Page 2 -->
-    <article>
-      <p>viens ecrire ici!</p>
+    <article data-photo="images/photo2.jpg">
+      <p>
+        enfin c'est vrai quoi depuis qu'on a commencé à s'aimer je te jure qu'il n'y a pas une seconde où je pense pas à toi où je me couche pas en pensant à toi où je me lève pas en pensant à toi et à chaque fois qu'on dort en appel c'est tellement un plaisir si tu savais
+        j'aime tellement ma vie avec toi
+        je veux qu'elle dure pour toujours
+      </p>
     </article>
 
     <!-- Page 3 -->
-    <article>
-      <p>viens ecrire ici!</p>
+    <article data-photo="images/photo3.jpg">
+      <p>
+        sache que vraiment j'ai tellement hâte de nous du futur
+        avoir une maison des animaux des enfants
+        j'ai tellement hâte de nous voir vieillir
+        si tu savais je t'aime plus que tout au monde t'es tellement mon petit bébé
+        si tu savais comment j'ai peur des fois qu'on se quitte mais bon je sais qu'on est plus fort que ça et que nos embrouilles c'est pas ça qui va nous tuer
+        je suis tellement fou amoureux de toi sache-le
+      </p>
     </article>
 
     <!-- Page 4 -->
-    <article>
-      <p>viens ecrire ici!</p>
+    <article data-photo="images/photo4.jpg">
+      <p>
+        bon j'ai pris une petite pause
+        au moment de l'écriture du site
+        du coup là je reviens et putain si tu savais à quel point je suis désolé de t'avoir énervée aujourd'hui
+        même si je le montre pas beaucoup sache que je t'aime plus que tout au monde et je suis tellement désolé qu'aujourd'hui on ait eu une dispute
+        c'était vraiment pas mon but d'en créer une et je suis tellement désolé que ça se soit passé
+        mais sache que je t'aime plus que tout au monde et jamais j'arrêterai de t'aimer et vraiment n'aie pas peur que j'arrête un jour de t'aimer car ça risque jamais d'arriver
+        t'es la fille que j'aime t'es la fille avec qui je veux passer le restant de mes jours t'es la fille que j'ai envie d'embrasser tous les soirs
+      </p>
     </article>
 
     <!-- Page 5 -->
-    <article>
-      <p>viens ecrire ici!</p>
+    <article data-photo="images/photo5.jpg">
+      <p>
+        d'ailleurs même si au moment où tu liras ça ce sera probablement ton jour sache que je t'aime mais genre je t'aime vraiment beaucoup
+        mais quand je te dis je t'aime bah
+      </p>
     </article>
 
   </div>
@@ -724,18 +882,30 @@ button:disabled {
   <div id="pagesAfter" hidden>
 
     <!-- Suite 1 -->
-    <article>
-      <p>viens ecrire ici!</p>
+    <article data-photo="images/photo6.jpg">
+      <p>
+        bon maintenant j'imagine que toi tu as des cadeaux à ouvrir
+        si tu les as pas déjà ouverts :)
+      </p>
     </article>
 
     <!-- Suite 2 -->
-    <article>
-      <p>viens ecrire ici!</p>
+    <article data-photo="images/photo7.jpg">
+      <p>
+        franchement j'espère vraiment que tu les as aimés et merci encore de m'avoir invité chez ton papa
+        sache que je sens que ça va être la meilleure semaine de vacances de ma vie
+      </p>
     </article>
 
     <!-- Suite 3 -->
-    <article>
-      <p>viens ecrire ici!</p>
+    <article data-photo="images/photo8.jpg">
+      <p>
+        sache que je suis extrêmement heureux de finir cette année avec toi et de t'avoir rencontrée en début d'année
+        car vraiment je sais pas ce que j'aurais fait sans toi dans ma vie
+        merci d'être arrivée dans ma vie mon cœur
+        même si c'est pas une lettre comme d'habitude j'espère qu'elle t'a plu quand même
+        je t'aime fort ayline 💗
+      </p>
     </article>
 
   </div>
@@ -826,6 +996,9 @@ const SLOWEST = 850;       // délai entre deux pages à la fin
 
 const NORMAL_TURN = 1000;  // durée normale d'une page qui tourne
 
+// Inclinaison des photos en degrés : négatif = vers la gauche
+const PHOTO_TILTS = [-5, 4, -4, 6, -6, 4, -5, 5];
+
 
 /* =========================
    ÉLÉMENTS DU SITE
@@ -842,6 +1015,7 @@ const nextButton = byId("nextPage");
 const counter = byId("counter");
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const onePage = matchMedia("(max-width: 700px)"); // téléphone
 
 
 /* =========================
@@ -934,11 +1108,42 @@ const sheets = [...before, ...shout, ...screams, ...after];
 // La couverture se comporte comme la toute première feuille
 const leaves = [{ front: openButton, back: coverInside }, ...sheets];
 
-// À droite, la première feuille est au-dessus. À gauche, c'est la dernière.
+// À droite, la première feuille est au-dessus. À gauche, c'est la dernière
+// (l'ordre de gauche est donné dans render).
 leaves.forEach(({ front, back }, i) => {
   front.style.zIndex = leaves.length - i;
-  back.style.zIndex = i + 1;
   back.inert = true;
+});
+
+// Photo de la page de gauche : elle est collée au dos de la feuille précédente
+const photos = sheets.map(() => null);
+
+[...before, ...after].forEach(({ front }, n) => {
+  const src = front.querySelector("article").dataset.photo;
+  if (!src) return;
+
+  const i = sheets.findIndex(sheet => sheet.front === front);
+  const photo = document.createElement("div");
+  const img = document.createElement("img");
+
+  photo.className = "photo";
+  photo.style.setProperty("--tilt", `${PHOTO_TILTS[n % PHOTO_TILTS.length]}deg`);
+  img.alt = "";
+
+  // Fichier absent : la page reste simplement vide
+  img.addEventListener("error", () => {
+    console.warn("Photo introuvable :", src);
+    photo.remove();
+    photos[i] = null;
+    onPhoto = onPhoto && page !== i;
+    render();
+  });
+
+  img.src = src;
+  photo.append(img);
+  leaves[i].back.append(photo);
+  leaves[i].back.classList.add("has-photo");
+  photos[i] = photo;
 });
 
 const shoutPage = before.length;
@@ -953,6 +1158,9 @@ const afterPage = Math.min(shoutPage + 1 + SCREAM_PAGES, lastPage);
 let page = 0;
 let opened = false;
 let screaming = false;
+
+// Sur téléphone, une seule page est visible : la photo passe avant le texte
+let onPhoto = false;
 
 // Heure à laquelle chaque feuille aura fini de tourner
 const movingUntil = leaves.map(() => 0);
@@ -979,10 +1187,28 @@ function showUsefulLeaves() {
       face.hidden = !useful;
       if (!useful) face.classList.remove("flip-forward", "flip-back");
     });
+
+    // Photo recouverte : elle pourra retomber la prochaine fois
+    if (photos[i] && i !== left && still(i)) {
+      photos[i].classList.remove("is-dropped", "is-falling");
+    }
   });
 }
 
-function render(duration = NORMAL_TURN) {
+// En avançant, la photo tombe. En reculant, elle est déjà posée.
+function dropPhoto(duration, falls) {
+  const photo = opened && photos[page];
+  if (!photo || photo.classList.contains("is-dropped")) return;
+
+  photo.style.setProperty("--delay", `${duration * .7}ms`);
+  photo.classList.add("is-dropped");
+  photo.classList.toggle("is-falling", falls);
+
+  // Pendant sa chute, la photo passe au-dessus des deux pages
+  if (falls) leaves[page].back.style.zIndex = leaves.length + 1;
+}
+
+function render(duration = NORMAL_TURN, falls = false) {
   const turned = turnedLeaves();
   const now = performance.now();
 
@@ -1005,6 +1231,7 @@ function render(duration = NORMAL_TURN) {
 
     // Seule la page visible à droite est lue et cliquable
     front.inert = i !== turned;
+    back.style.zIndex = i + 1;
   });
 
   showUsefulLeaves();
@@ -1015,7 +1242,10 @@ function render(duration = NORMAL_TURN) {
     front.classList.toggle("is-shouting", opened && page === shoutPage);
   });
 
+  dropPhoto(duration, falls);
+
   book.classList.toggle("is-open", opened);
+  book.classList.toggle("shows-photo", onPhoto);
 
   byId("hint").hidden = opened;
   byId("pageNav").hidden = !opened;
@@ -1026,16 +1256,30 @@ function render(duration = NORMAL_TURN) {
 
   backButton.setAttribute(
     "aria-label",
-    page === 0 ? "Fermer le livre" : "Page précédente"
+    page === 0 && !canShowPhoto() ? "Fermer le livre" : "Page précédente"
   );
 
-  nextButton.disabled = page === lastPage;
+  nextButton.disabled = page === lastPage && !onPhoto;
+}
+
+// Vrai sur téléphone quand on lit le texte et que la photo est à gauche
+const canShowPhoto = () =>
+  onePage.matches && !onPhoto && Boolean(photos[page]);
+
+function showPhoto(visible) {
+  onPhoto = visible;
+  render();
 }
 
 function goTo(target, duration) {
+  const forward = target > page;
   page = target;
-  render(duration);
+  onPhoto = forward && onePage.matches && Boolean(photos[page]);
+  render(duration, forward);
 }
+
+// Passage entre téléphone et grand écran (rotation, fenêtre)
+onePage.addEventListener("change", () => showPhoto(false));
 
 
 /* =========================
@@ -1114,7 +1358,8 @@ let musicStarted = false;
 
 function openBook() {
   opened = true;
-  render();
+  onPhoto = onePage.matches && Boolean(photos[0]);
+  render(NORMAL_TURN, true);
   nextButton.focus({ preventScroll: true });
 
   // La musique démarre à la première ouverture seulement
@@ -1134,6 +1379,10 @@ function closeBook() {
 
 function turn(direction) {
   if (!opened || screaming) return;
+
+  // Sur téléphone : de la photo au texte, et du texte à la photo
+  if (direction > 0 && onPhoto) return showPhoto(false);
+  if (direction < 0 && canShowPhoto()) return showPhoto(true);
 
   const target = page + direction;
 
@@ -1171,7 +1420,7 @@ stage.addEventListener("click", e => {
     e.clientY < box.top ||
     e.clientY > box.bottom;
 
-  if (!outside) turn(fromSpine > 0 ? 1 : -1);
+  if (!outside) turn(fromSpine > 0 || onPhoto ? 1 : -1);
 });
 
 
@@ -1288,11 +1537,53 @@ audio.addEventListener("error", () => {
 
 
 /* =========================
+   TAILLE DE L'ÉCRITURE
+   Un texte long est écrit plus petit pour tenir dans la page.
+   ========================= */
+
+const SMALLEST_TEXT = 14; // en pixels : en dessous, la page défile
+
+function fitText({ front }) {
+  const wasHidden = front.hidden;
+  front.hidden = false;
+  front.style.removeProperty("--text");
+  front.classList.remove("is-long");
+
+  let size = parseFloat(getComputedStyle(front.querySelector("p")).fontSize);
+
+  while (front.scrollHeight > front.clientHeight && size > SMALLEST_TEXT) {
+    size = Math.max(SMALLEST_TEXT, size - .5);
+    front.style.setProperty("--text", `${size}px`);
+  }
+
+  // Encore trop long : une petite flèche indique que la page défile
+  front.classList.toggle("is-long", front.scrollHeight > front.clientHeight);
+
+  front.hidden = wasHidden;
+}
+
+const fitAllTexts = () => [...before, ...after].forEach(fitText);
+
+// La flèche disparaît une fois en bas de la page
+[...before, ...after].forEach(({ front }) => {
+  front.addEventListener("scroll", () => {
+    const left = front.scrollHeight - front.clientHeight - front.scrollTop;
+    front.classList.toggle("is-at-end", left < 12);
+  }, { passive: true });
+});
+
+
+/* =========================
    DÉMARRAGE DU SITE
    ========================= */
 
 loadTrack();
 render();
+fitAllTexts();
+
+// La police manuscrite arrive après le reste : on remesure
+document.fonts.load('20px "La Belle Aurore"').then(fitAllTexts, () => {});
+addEventListener("resize", fitAllTexts);
   </script>
 </body>
 </html>
