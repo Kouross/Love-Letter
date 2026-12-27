@@ -3,54 +3,143 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#e6d3ba">
   <title>Love Letter</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=La+Belle+Aurore&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+  <h1 class="sr-only">Love Letter</h1>
+
+
+  <!-- =====================================================
+       TES TEXTES
+       - Remplace chaque « viens ecrire ici! » par ton texte.
+       - Un retour à la ligne ici = un retour à la ligne dans le livre.
+       - Pour un grand titre, ajoute <h2>Mon titre</h2> avant le <p>.
+       - Pour ajouter une page, copie un bloc <article>...</article>.
+       ===================================================== -->
+
+  <!-- Pages 1 à 5, avant le cri -->
+  <div id="pagesBefore" hidden>
+
+    <!-- Page 1 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+    <!-- Page 2 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+    <!-- Page 3 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+    <!-- Page 4 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+    <!-- Page 5 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+  </div>
+
+  <!-- Page 6/5 : le cri. Les pages de E sont créées par script.js -->
+  <div id="pageShout" hidden>
+    <article>
+      <p>JE T'AIME</p>
+    </article>
+  </div>
+
+  <!-- La suite, après le cri -->
+  <div id="pagesAfter" hidden>
+
+    <!-- Suite 1 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+    <!-- Suite 2 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+    <!-- Suite 3 -->
+    <article>
+      <p>viens ecrire ici!</p>
+    </article>
+
+  </div>
+
+  <!-- ================== FIN DE TES TEXTES ================== -->
+
+
   <aside class="player" aria-label="Lecteur musical">
+    <p id="track" class="track" aria-live="polite"></p>
+
     <div class="controls">
-      <button id="prev" aria-label="Musique précédente">⏮</button>
-      <button id="toggle" aria-label="Lire la musique">▶</button>
-      <button id="next" aria-label="Musique suivante">⏭</button>
+      <button id="prev" type="button" aria-label="Musique précédente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM19 5v14L9 12z"/></svg>
+      </button>
+      <button id="toggle" type="button" aria-label="Lire la musique">
+        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+      </button>
+      <button id="next" type="button" aria-label="Musique suivante">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg>
+      </button>
     </div>
 
-    <div class="record" aria-hidden="true">
+    <div class="record" id="record" aria-hidden="true">
       <div class="label">♥</div>
     </div>
 
-    <div id="track" class="track" aria-live="polite"></div>
     <audio id="audio" preload="metadata"></audio>
   </aside>
 
-  <main class="stage">
-    <div class="book" id="book">
+  <main class="stage" id="stage">
+    <div class="scene">
+      <div class="book" id="book">
+        <div class="back"></div>
+        <div class="block"></div>
 
-      <div class="back"></div>
+        <!-- Les pages sont ajoutées ici par script.js -->
 
-      <section class="paper" id="paper" hidden>
-        <h1 id="heading"></h1>
+        <div class="leaf cover" id="cover">
+          <button class="face cover-front" id="openBook" type="button" aria-label="Ouvrir Love Letter">
+            <span class="cover-border"></span>
+            <span class="monogram">A ?</span>
+            <span class="heart">♥</span>
+            <span class="cover-title">Love Letter</span>
+          </button>
+          <div class="face face-back cover-inside"></div>
+        </div>
+      </div>
+    </div>
 
-        <div id="content" class="content"></div>
+    <div class="below">
+      <p class="hint" id="hint">Touche le livre pour l'ouvrir</p>
 
-        <nav class="page-nav" aria-label="Pages">
-          <button id="backPage" aria-label="Page précédente">←</button>
-          <span id="counter"></span>
-          <button id="nextPage" aria-label="Page suivante">→</button>
-        </nav>
-      </section>
-
-      <button class="cover" id="cover" aria-label="Ouvrir Love Letter">
-        <span class="cover-front">
-          <span class="cover-border"></span>
-          <span class="monogram">A ?</span>
-          <span class="heart">♥</span>
-          <span class="cover-title">Love Letter</span>
-        </span>
-
-        <span class="cover-inside" aria-hidden="true"></span>
-      </button>
-
+      <nav class="page-nav" id="pageNav" aria-label="Pages" hidden>
+        <button id="backPage" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span id="counter" aria-live="polite"></span>
+        <button id="nextPage" type="button" aria-label="Page suivante">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </nav>
     </div>
   </main>
 
